@@ -1,0 +1,42 @@
+{
+  "bbox": [
+    -96.78,
+    16.985,
+    -96.675,
+    17.11
+  ],
+  "counts": {
+    "buildings": 270337,
+    "roads": 16480,
+    "parks": 108
+  },
+  "estimated_heights": 36189,
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "sources": [
+    {
+      "name": "Overture Maps Foundation - tema Buildings (ODbL 1.0, release 2026-12-16.0) y crédito de subfuentes",
+      "url": "https://docs.overturemaps.org/attribution/"
+    },
+    {
+      "name": "© OpenStreetMap contributors - calles, parques, height y building:levels vía Overpass API (ODbL 1.0)",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "name": "Fuente: INEGI, Modelos Digitales de Elevación tipo superficie y terreno 1.5 m (metadatos 2019-2021, insumos 2017-2020) - Términos de Libre Uso",
+      "url": "https://www.inegi.org.mx/inegi/terminos.html"
+    },
+    {
+      "name": "Google Open Buildings 2.5D Temporal, 2023 (CC BY 4.0 u ODbL 1.0, a elección del usuario)",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/"
+    },
+    {
+      "name": "Copernicus DEM GLO-30 (N16 W097, N17 W097) vía AWS Open Data - licencia COP-DEM GLO-30-F (PDF)",
+      "url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf"
+    }
+  ],
+  "dem": {
+    "minzoom": 10,
+    "maxzoom": 13
+  },
+  "attribution": "Bases derivadas bajo ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/): © OpenStreetMap contributors, © Overture Maps Foundation. Tema Overture Buildings bajo ODbL 1.0 completo, con subfuentes OpenStreetMap (ODbL 1.0), Global ML Building Footprints de Microsoft / Microsoft ML Buildings (ODbL 1.0) y Google Open Buildings (CC BY 4.0). Calles y parques: © OpenStreetMap contributors (ODbL 1.0) vía Overpass API. Fuente: INEGI, Modelos Digitales de Elevación tipo superficie y terreno 1.5 m (metadatos 2019-11-15, 2020-03-23 y 2021-11-25, insumos 2017-2020): relieve y alturas transformados por este proyecto (no por INEGI), sin aval de INEGI. Google Open Buildings 2.5D Temporal 2023: CC BY 4.0 u ODbL 1.0 a elección. Relleno de relieve GLO-30 modificado: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 (sin aval oficial)."
+}

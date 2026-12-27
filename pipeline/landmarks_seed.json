@@ -1,0 +1,14 @@
+[
+  {
+    "id": "catedral",
+    "name": "Catedral de Oaxaca",
+    "center": [
+      -96.7250261,
+      17.0615424
+    ],
+    "description": "Templo de Nuestra Señora de la Asunción que sirve como sede de la Arquidiócesis de Antequera en Oaxaca de Juárez. Las obras empezaron en 1535 y la consagración se celebró el 12 de julio de 1733.",
+    "source": "https://es.wikipedia.org/wiki/Catedral_metropolitana_de_Oaxaca",
+    "model": false,
+    "height_m": null
+  }
+]

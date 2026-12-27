@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "catedral",
+  "name": "Catedral de Oaxaca",
+  "city_id": "oaxaca",
+  "center": [
+    -96.725026,
+    17.061542
+  ],
+  "heading_deg": 11.89,
+  "height_m": null,
+  "height_source": null,
+  "height_note": "Altura estimada, no medida: 25.7 m salen de escalar la foto frontal con los 34.8 m que mide la fachada en OSM (barandal 18.7 m, cornisa de campanarios 24.2 m, punta del fronton ~22.0 m). Dentro de la huella INEGI mide como maximo 20.27 m (Modelo Digital de Elevacion de Superficie 1.5 m, 2017-2018); la cupula del crucero (~20 m) y las naves (12 a 16 m) si se midieron con INEGI",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": 0.0,
+  "y_max": 25.7,
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "TEXCOORD_0",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "cantera_verde",
+    "1": "cantera_clara",
+    "2": "piedra_labrada",
+    "3": "puerta_roja",
+    "4": "vano",
+    "5": "techo_boveda",
+    "6": "zocalo",
+    "7": "campanario",
+    "8": "relieve_cantera",
+    "9": "azulejo",
+    "10": "teja",
+    "11": "hierro",
+    "12": "sombra_piedra",
+    "13": "relieve_claro",
+    "14": "relieve_asuncion",
+    "15": "marco_labrado",
+    "16": "puerta_cafe",
+    "17": "cupulin",
+    "18": "bronce"
+  },
+  "hide_ids": [
+    173079
+  ],
+  "osm_way_id": 121991412,
+  "source": "OpenStreetMap contributors (ODbL 1.0), way 121991412 en pipeline/source/osm_lugares.json (fachada frontal de 34.8 m); INEGI Modelo de Superficie 1.5 m (imagenes 2017-2018, maximo dentro de la huella 20.27 m); Wikipedia en espanol y aleman (catedral metropolitana de Oaxaca); foto frontal de Wikimedia Commons 54.jpg solo consultada para proporciones y color (altura por escala estimada, no medida; ninguna foto copiada ni usada como textura)",
+  "attribution": "(c) OpenStreetMap contributors (ODbL); INEGI, Modelo Digital de Elevacion de Superficie 1.5 m; Wikipedia CC BY-SA 4.0"
+}

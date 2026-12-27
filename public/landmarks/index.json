@@ -1,0 +1,93 @@
+[
+  {
+    "id": "catedral",
+    "name": "Catedral de Oaxaca",
+    "center": [
+      -96.725026,
+      17.061542
+    ],
+    "description": "Catedral barroca de cantera verde grisácea, consagrada en 1733. Fachada de tres cuerpos y cinco calles entre dos torres con cupulillas; cúpula octogonal, tres naves y portada lateral al sur. Su altura de 25.7 m es estimada con una foto, no medida. Esculturas y relieves son esquema.",
+    "source": "https://es.wikipedia.org/wiki/Catedral_metropolitana_de_Oaxaca",
+    "model": true,
+    "height_m": null,
+    "heading_deg": 11.89
+  },
+  {
+    "id": "quiosco",
+    "name": "Quiosco del Zócalo",
+    "center": [
+      -96.7253456,
+      17.0605974
+    ],
+    "description": "Quiosco ochavado del Zócalo de Oaxaca, con cúpula de bulbo, columnas de hierro y basamento de cantera. Su altura máxima de 9.44 m no es publicada: es medida por este proyecto con el modelo de superficie de INEGI 1.5 m (hoja E14D47F3). Planta y detalles son esquema de modelado.",
+    "source": "https://www.openstreetmap.org/way/30049804",
+    "model": true,
+    "height_m": null,
+    "heading_deg": 0
+  },
+  {
+    "id": "santo-domingo",
+    "name": "Templo y exconvento de Santo Domingo de Guzmán",
+    "center": [
+      -96.7229537,
+      17.0660707
+    ],
+    "description": "Templo y exconvento de Santo Domingo de Guzmán, Oaxaca. Torres de 35 m y portada de 26 m (Oaxaca Mío); nave, cúpulas y capilla del Rosario medidas por este proyecto con INEGI. Cantera ocre; esculturas, relieves y vanos son esquema de modelado.",
+    "source": "https://www.oaxaca-mio.com/atrac_turisticos/santo_domingo.htm",
+    "model": true,
+    "height_m": 35,
+    "heading_deg": 8.57
+  },
+  {
+    "id": "monte-alban",
+    "name": "Monte Albán, la Plaza Grande",
+    "center": [
+      -96.7680012,
+      17.0439487
+    ],
+    "description": "Monte Albán, centro ceremonial zapoteco: Plaza Grande, Plataformas Norte y Sur con montículos y escalinatas, patio hundido, Edificio J y Juego de Pelota, con altura medida por este proyecto con el modelo de superficie de INEGI; escalinatas, muros y caminos son esquema.",
+    "source": "https://es.wikipedia.org/wiki/Monte_Alb%C3%A1n",
+    "model": true,
+    "height_m": null,
+    "heading_deg": 3.67
+  },
+  {
+    "id": "teatro-macedonio-alcala",
+    "name": "Teatro Macedonio Alcalá",
+    "center": [
+      -96.7234094,
+      17.0614311
+    ],
+    "description": "Teatro de principios del siglo XX en el centro de Oaxaca, con tres puertas de arco y cúpula; el cuerpo (14 a 16 m) y la caja escénica (22 m) tienen altura medida por este proyecto con el modelo de superficie de INEGI. Esquina redondeada, columnas, balaustrada, vanos y colores son esquema de modelado.",
+    "source": "https://es.wikipedia.org/wiki/Teatro_Macedonio_Alcal%C3%A1",
+    "model": true,
+    "height_m": null,
+    "heading_deg": 11.68
+  },
+  {
+    "id": "soledad",
+    "name": "Basílica de Nuestra Señora de la Soledad",
+    "center": [
+      -96.7301915,
+      17.0635006
+    ],
+    "description": "Basílica de Nuestra Señora de la Soledad, barroca y de cruz latina, con portada de color crema en biombo al oriente, torres de cantera verde y cúpula de azulejo al poniente. La nave (15 a 17 m) y el punto más alto (24.6 m) quedan como medida por este proyecto con el modelo de superficie de INEGI. Nichos y relieves son esquema.",
+    "source": "https://es.wikipedia.org/wiki/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_la_Soledad_(Oaxaca)",
+    "model": true,
+    "height_m": null,
+    "heading_deg": 9.5549
+  },
+  {
+    "id": "auditorio-guelaguetza",
+    "name": "Auditorio Guelaguetza y su velaria",
+    "center": [
+      -96.7309682,
+      17.0687644
+    ],
+    "description": "Auditorio del Cerro del Fortín con velaria blanca entre dos arcos de celosía, gradas en abanico y escenario redondo. Los 55 m son la altura publicada de los arcos desde su base más baja según Sinfra (Quadratin), no lo que sobresale sobre la ladera; la lona llega a 1690.09 m s. n. m. según INEGI. Lona, gradas y mástiles son esquema.",
+    "source": "https://oaxaca.quadratin.com.mx/Colocaran-velaria-en-el-auditorio-Guelaguetza-el-29-de-febrero-Sinfra/",
+    "model": true,
+    "height_m": 55,
+    "heading_deg": -53.59
+  }
+]

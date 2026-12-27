@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "auditorio-guelaguetza",
+  "name": "Auditorio Guelaguetza y su velaria",
+  "city_id": "oaxaca",
+  "center": [
+    -96.7309682,
+    17.0687644
+  ],
+  "heading_deg": -53.59,
+  "height_m": 55.0,
+  "height_source": "https://oaxaca.quadratin.com.mx/Colocaran-velaria-en-el-auditorio-Guelaguetza-el-29-de-febrero-Sinfra/",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": -28.26,
+  "y_max": 26.7823,
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "TEXCOORD_0",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "cantera_verde",
+    "1": "graderia",
+    "2": "concreto",
+    "3": "lona",
+    "4": "acero",
+    "5": "celosia"
+  },
+  "hide_ids": [
+    174857
+  ],
+  "osm_way_id": 71697237,
+  "dataset_edificio_id": 174857,
+  "source": "OpenStreetMap way 71697237 (ODbL 1.0, huella); INEGI Modelo Digital de Elevacion de superficie y terreno 1.5 m (edicion 2019-2021, imagenes 2017-2018) para la cota de superficie 1690.09 m s. n. m.; relieve del atlas z13 (public/data/dem, terreno INEGI) para el punto de apoyo; Sinfra via Quadratin Oaxaca (2016) para los arcos de 120 m de claro, 55 m de alto desde su base mas baja y zapatas de 2.40 x 2.50 m; Overture Maps Foundation (ODbL) edificio 174857 en public/data/city.pmtiles; forma de velaria, arcos de celosia, vigas curvas, gradas, escenario, foro y mastiles interpretada de fotos de Wikimedia Commons (solo consulta de proporciones y color, sin copiar imagenes).",
+  "attribution": "(c) OpenStreetMap contributors (ODbL 1.0); (c) Overture Maps Foundation (ODbL); INEGI Modelos Digitales de Elevacion 1.5 m (2019-2021); Copernicus DEM GLO-30 (COP-DEM GLO-30); Secretaria de las Infraestructuras y el Ordenamiento Territorial Sustentable (Sinfra), declaraciones a Quadratin Oaxaca (2016). Fotos de referencia de Wikimedia Commons (CC BY-SA 3.0 y CC BY-SA 4.0) solo consultadas; no se incluyen en el modelo ni en las texturas.",
+  "support": {
+    "semiancho_m": 44.0,
+    "clearance_m": 0.4,
+    "atlas_sample_max_elevation_m": 1662.91,
+    "datum_elevation_m": 1663.31,
+    "atlas_max_inside_footprint_m": 1662.6,
+    "model_top_elevation_m": 1690.09,
+    "model_bottom_elevation_m": 1635.05,
+    "height_span_m": 55.04,
+    "note": "y=0 es el plano de apoyo en el punto mas alto muestreado por highestGround (5x5 con semianchoM=44 en ciudad.json, maximo en (-44,+44) ENU a 1662.91 m) mas 0.4 m. Muros de cantera, foro, zapatas y cimentaciones bajan hasta 1635.05 m, por debajo del terreno mas bajo del atlas y de INEGI (1637.65 m); gradas, escenario, foro y lona quedan por encima del relieve del atlas y de INEGI. La cota superior 1690.09 m es la altura maxima de los arcos y coincide con el maximo INEGI."
+  },
+  "schematic": "La extension exacta de la lona es esquema: la silla central entre los dos arcos y las dos alas hacia los mastiles se definen con funciones analiticas entre arcos y puntos de amarre, con bordes concavos; no sigue el contorno de la superficie INEGI. INEGI da la cota maxima de superficie 1690.09 m s. n. m.; los 55 m de los arcos desde su base mas baja son dato de Sinfra. Las gradas (12 filas con pasillo horizontal en la fila 7 y escaleras radiales), el escenario redondo, el foro semicircular, los muros de cantera verde, el numero y trazado de mastiles y tirantes son esquema de silueta. Los dos arcos de 120 m de claro y 55 m de alto y las zapatas de 2.40 x 2.50 m son datos de Sinfra; su forma de celosia, seccion de 3.0 x 2.9 m, dos vigas curvas y cuatro mastiles inclinados se interpretan de las fotos de referencia. En lod0 la celosia de arcos, vigas y mastiles se dibuja con textura de celosia con transparencia; en lod1 arcos y vigas usan tubos principales y diagonales, y los mastiles tubos de celosia.",
+  "measurements": {
+    "model_top_elevation_m": 1690.09,
+    "model_bottom_elevation_m": 1635.05,
+    "y_min": -28.26,
+    "y_max": 26.782,
+    "footprint_local_bounds_m": [
+      -68.98,
+      -59.34,
+      67.23,
+      60.14
+    ],
+    "az_long_mrr_deg": 36.414,
+    "heading_deg": -53.59,
+    "arch_clear_span_m": 120.0,
+    "arch_separation_m": 23.65,
+    "arch_clearance_to_lowest_ground_m": 52.2,
+    "grada_rows": 12,
+    "grada_aisle_row": 7,
+    "grada_floor_range_m": [
+      1654.7,
+      1664.1
+    ],
+    "stage_floor_elevation_m": 1654.6,
+    "stage_radius_m": 11.5,
+    "foro_floor_elevation_m": 1653.6,
+    "foro_half_width_m": 14.0,
+    "foro_semicircle_radius_m": 14.0,
+    "grada_radius_m": [
+      14.0,
+      58.0
+    ],
+    "membrane_extent": "esquema de silueta: silla central entre arcos y dos alas a mastiles; no sigue INEGI",
+    "membrane_thickness_m": 0.06,
+    "arches_lattice_section_m": [
+      3.0,
+      2.9
+    ],
+    "curved_crossbeams": 2,
+    "inclined_masts": 4,
+    "cables": 8,
+    "grada_min_clearance_to_terrain_m": 0.6,
+    "foro_min_clearance_to_terrain_m": 2.52,
+    "stage_min_clearance_to_terrain_m": 2.64,
+    "inner_bowl_min_clearance_to_terrain_m": 0.61
+  }
+}

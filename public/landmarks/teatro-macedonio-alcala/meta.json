@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "teatro-macedonio-alcala",
+  "name": "Teatro Macedonio Alcalá",
+  "city_id": "oaxaca",
+  "center": [
+    -96.7234094,
+    17.0614311
+  ],
+  "heading_deg": 11.68,
+  "height_m": null,
+  "height_source": null,
+  "notes": "Sin altura publicada (height_m null). Huella OSM 43.4 x 42.2 m girada 11.68 grados; alturas medidas por este proyecto con el modelo de superficie de INEGI 1.5 m (2019-2021): cuerpo 14-16 m, sala 19.8 m, caja escénica 22.0 m. Cúpula, linterna (20.95 m) y asta (hasta 22.0 m), vanos, columnas, friso con inscripción, ojos de buey en volumen en lod1, copetes tallados, herrería, jarrones, azotea y colores son esquema de modelado; la techumbre de la sala se dibuja como lámina gris clara porque el modelo INEGI aporta alturas y no materiales.",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": 0.0,
+  "y_max": 22.0,
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "TEXCOORD_0",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "cantera_verde",
+    "1": "cantera_rosa",
+    "2": "cantera_rosa_lisa",
+    "3": "cupula_metal",
+    "4": "madera_puerta",
+    "5": "vidrio",
+    "6": "azotea_concreto",
+    "7": "balaustrada",
+    "8": "lamina_sala",
+    "9": "muro_blanco",
+    "10": "friso_rosa",
+    "11": "barandilla",
+    "12": "relieve_rosa"
+  },
+  "hide_ids": [
+    179700
+  ],
+  "osm_way_id": 253378452,
+  "source": "OpenStreetMap contributors (ODbL 1.0), way 253378452; Overture Maps Foundation (ODbL), public/data/city.pmtiles building 179700; alturas propias con modelos INEGI 1.5 m (2019-2021)",
+  "attribution": "(c) OpenStreetMap contributors (ODbL); Overture Maps Foundation (ODbL); INEGI (modelos digitales de elevación)"
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "quiosco",
+  "name": "Quiosco del Zócalo",
+  "city_id": "oaxaca",
+  "center": [
+    -96.7253456,
+    17.0605974
+  ],
+  "heading_deg": 0,
+  "height_m": null,
+  "height_source": null,
+  "height_note": "Sin altura publicada; 9.44 m medidos por este proyecto con INEGI superficie menos terreno 1.5 m (2019-2021), hoja E14D47F3, maximo del componente central del Zocalo.",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": 0.0,
+  "y_max": 9.44,
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "basamento_cantera",
+    "1": "hierro",
+    "2": "plafon_crema",
+    "3": "lamina_gris_azul",
+    "4": "lamina_gris_azul_rib",
+    "5": "piso_madera"
+  },
+  "hide_ids": [
+    173075
+  ],
+  "plaza_osm_way_id": 30049804,
+  "source": "OpenStreetMap contributors (ODbL 1.0), way 30049804 (Zócalo); Overture Maps Foundation (ODbL), public/data/city.pmtiles building 173075; Oaxaca 3D con INEGI 1.5 m superficie menos terreno (hoja E14D47F3). Proporciones, partes y color observados en fotografías de referencia del quiosco del Zócalo en Wikimedia Commons (solo consulta), sin copiar ni recortar fotos a texturas: cúpula de bulbo, falda con medios domos, crestería, guardamalleta, plafón, columnas con ménsulas, barandales y basamento de dos niveles son esquema de modelado, no levantamiento.",
+  "attribution": "(c) OpenStreetMap contributors (ODbL); Overture Maps Foundation (ODbL); INEGI (modelos digitales de elevación)"
+}

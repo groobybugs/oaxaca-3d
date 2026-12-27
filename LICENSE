@@ -1,0 +1,89 @@
+MIT License
+
+Copyright (c) 2026 groobybugs
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+ALCANCE DE ESTA LICENCIA (SCOPE) Y LICENCIAS DE MODELOS, TEXTURAS Y DATOS
+================================================================================
+
+La licencia MIT anterior cubre únicamente el CÓDIGO FUENTE de este proyecto
+(archivos de `src/`, scripts de `pipeline/`, `scripts/` y configuración de
+compilación). NO cubre los modelos 3D, las texturas, los datos geográficos ni el
+relieve, que se rigen por las licencias siguientes (véase también `DATA.md`):
+
+1. Modelos 3D propios y texturas propias: Creative Commons Atribución 4.0
+   Internacional (CC BY 4.0).
+   - Modelos: `public/landmarks/*/lod*.glb` (geometría y texturas procedurales
+     propias; las huellas base de OSM/Overture conservan ODbL 1.0).
+   - Texturas propias: `public/textures/*.webp` (procedurales generadas por el
+     proyecto) y texturas procedurales embebidas en los modelos.
+   - Enlace a la licencia: https://creativecommons.org/licenses/by/4.0/
+   - Texto legal completo: https://creativecommons.org/licenses/by/4.0/legalcode
+   - Crédito solicitado: «Oaxaca 3D (CC BY 4.0)».
+
+2. Bases de datos derivadas de OpenStreetMap y Overture Maps: ODbL 1.0.
+   - `public/data/city.pmtiles` y el resto de bases derivadas enumeradas en
+     `DATA.md` se comparten bajo la Open Database License (ODbL) 1.0:
+     https://opendatacommons.org/licenses/odbl/1-0/
+   - Crédito: © OpenStreetMap contributors, © Overture Maps Foundation; subfuentes
+     presentes en Overture: Global ML Building Footprints de Microsoft (ODbL 1.0)
+     y Google Open Buildings (CC BY 4.0).
+   - Los componentes de INEGI y Google incluidos en esas bases mantienen sus
+     propios términos indicados en los puntos 3 y 4.
+
+3. INEGI: Términos de Libre Uso de la Información del INEGI.
+   - Enlace: https://www.inegi.org.mx/inegi/terminos.html
+   - Fuente: INEGI, Modelos Digitales de Elevación tipo superficie y terreno 1.5 m
+     (metadatos de actualización 2019-11-15, 2020-03-23 y 2021-11-25; insumos de
+     2017 a 2020).
+   - Relieve y alturas transformados por este proyecto; sin aval de INEGI.
+
+4. Google Open Buildings 2.5D Temporal (2023): doble licencia CC BY 4.0 u ODbL 1.0,
+   a elección del usuario (https://creativecommons.org/licenses/by/4.0/ y
+   https://opendatacommons.org/licenses/odbl/1-0/), según
+   https://sites.research.google/gr/open-buildings/temporal/
+
+5. Relieve derivado de Copernicus DEM GLO-30 (`public/data/dem/`), producto
+   modificado por este proyecto (promedio, corrección por diferencia mediana local
+   y mezcla): Licencia COP-DEM GLO-30-F («Licence for the use of the Copernicus
+   WorldDEM-30»).
+   - Texto oficial de la licencia (PDF):
+     https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
+   - Conforme al Artículo 6(e), las siguientes obligaciones del Artículo 6 son
+     vinculantes también para los usuarios posteriores («Subsequent Users») que
+     reciban, distribuyan o comuniquen este producto (modificado o no), además de
+     las condiciones completas del PDF enlazado:
+     - Aviso de fuente (Art. 6(a)):
+       © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+     - Aviso de producto adaptado o modificado (Art. 6(b)):
+       produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+     - Exención de responsabilidad (Art. 6(c)):
+       The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+     - Sin aval oficial (Art. 6(d)): nada en este proyecto debe dar la impresión de
+       que sus actividades están oficialmente respaldadas por el proveedor, el
+       licenciante ni las organizaciones a cargo del programa Copernicus.
+
+6. Bibliotecas y tipografías incluidas en `dist/`: MapLibre GL (BSD-3-Clause y sus
+   avisos de terceros), PMTiles (BSD-3-Clause), Three.js (MIT), fflate (MIT), las
+   dependencias compiladas dentro de MapLibre y las tipografías Manrope y
+   Source Serif 4 (SIL Open Font License 1.1). Sus textos completos de licencia se
+   generan en `dist/LICENCIAS.txt` durante `pnpm build` y están enlazados desde el
+   panel «Fuentes» del visor.

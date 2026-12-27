@@ -1,0 +1,253 @@
+{
+  "archive_bytes": 18104977,
+  "global_max_tile_gz_bytes": 310894,
+  "top5_largest_tiles": [
+    {
+      "bytes": 310894,
+      "zxy": [
+        14,
+        3790,
+        7402
+      ]
+    },
+    {
+      "bytes": 290534,
+      "zxy": [
+        14,
+        3790,
+        7403
+      ]
+    },
+    {
+      "bytes": 270551,
+      "zxy": [
+        14,
+        3789,
+        7403
+      ]
+    },
+    {
+      "bytes": 256750,
+      "zxy": [
+        14,
+        3788,
+        7402
+      ]
+    },
+    {
+      "bytes": 245737,
+      "zxy": [
+        14,
+        3788,
+        7403
+      ]
+    }
+  ],
+  "header": {
+    "version": 3,
+    "root_offset": 127,
+    "root_length": 1871,
+    "metadata_offset": 1998,
+    "metadata_length": 498,
+    "leaf_directory_offset": 2496,
+    "leaf_directory_length": 0,
+    "tile_data_offset": 2496,
+    "tile_data_length": 18102481,
+    "addressed_tiles_count": 707,
+    "tile_entries_count": 677,
+    "tile_contents_count": 658,
+    "clustered": true,
+    "internal_compression": "Compression.GZIP",
+    "tile_compression": "Compression.GZIP",
+    "tile_type": "TileType.MVT",
+    "min_zoom": 12,
+    "max_zoom": 16,
+    "min_lon_e7": -967800000,
+    "min_lat_e7": 169850000,
+    "max_lon_e7": -966750000,
+    "max_lat_e7": 171100000,
+    "center_zoom": 15,
+    "center_lon_e7": -967253000,
+    "center_lat_e7": 170606000
+  },
+  "landmark_tiles": {
+    "12": {
+      "x": 947,
+      "y": 1850,
+      "layers": {
+        "buildings": 1246,
+        "roads": 8578,
+        "parks": 66
+      }
+    },
+    "13": {
+      "x": 1894,
+      "y": 3701,
+      "layers": {
+        "buildings": 3573,
+        "roads": 3790,
+        "parks": 30,
+        "park_labels": 19
+      }
+    },
+    "14": {
+      "x": 3789,
+      "y": 7403,
+      "layers": {
+        "buildings": 15443,
+        "roads": 1223,
+        "parks": 26,
+        "park_labels": 16
+      }
+    },
+    "15": {
+      "x": 7579,
+      "y": 14807,
+      "layers": {
+        "buildings": 4018,
+        "roads": 353,
+        "parks": 17,
+        "park_labels": 11
+      }
+    },
+    "16": {
+      "x": 15159,
+      "y": 29615,
+      "layers": {
+        "buildings": 678,
+        "roads": 484,
+        "parks": 2,
+        "park_labels": 2
+      }
+    }
+  },
+  "tiles_sampled": 220,
+  "sampled_layer_instances": {
+    "buildings": 480344,
+    "roads": 95864,
+    "parks": 466,
+    "park_labels": 157
+  },
+  "per_zoom_sampled": {
+    "12": {
+      "buildings": 1959,
+      "roads": 17770,
+      "parks": 113
+    },
+    "13": {
+      "buildings": 17041,
+      "roads": 18380,
+      "parks": 121,
+      "park_labels": 57
+    },
+    "14": {
+      "buildings": 274589,
+      "roads": 18841,
+      "parks": 124,
+      "park_labels": 57
+    },
+    "15": {
+      "buildings": 138004,
+      "roads": 10087,
+      "parks": 76,
+      "park_labels": 32
+    },
+    "16": {
+      "buildings": 48751,
+      "roads": 30786,
+      "parks": 32,
+      "park_labels": 11
+    }
+  },
+  "building_h_min_median_max_m": [
+    2.0,
+    3.5,
+    29.0
+  ],
+  "building_source_sampled": {
+    "inegi": 379490,
+    "estimated": 61276,
+    "google": 39102,
+    "floors": 400,
+    "measured": 76
+  },
+  "roads_sampled": {
+    "total": 95864,
+    "named": 66642,
+    "top_classes": [
+      [
+        "residential",
+        70346
+      ],
+      [
+        "service",
+        6204
+      ],
+      [
+        "path",
+        4703
+      ],
+      [
+        "tertiary",
+        4627
+      ],
+      [
+        "footway",
+        2043
+      ],
+      [
+        "secondary",
+        1862
+      ],
+      [
+        "living_street",
+        1755
+      ],
+      [
+        "primary",
+        1405
+      ],
+      [
+        "unclassified",
+        957
+      ],
+      [
+        "steps",
+        700
+      ],
+      [
+        "track",
+        393
+      ],
+      [
+        "trunk",
+        242
+      ],
+      [
+        "primary_link",
+        179
+      ],
+      [
+        "pedestrian",
+        150
+      ],
+      [
+        "secondary_link",
+        123
+      ]
+    ]
+  },
+  "parks_named_sampled": 265,
+  "dem": {
+    "tile_count": 80,
+    "zooms": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "sample_elev_min_m": 980.0,
+    "sample_elev_max_m": 3302.3
+  },
+  "all_assertions_passed": true
+}

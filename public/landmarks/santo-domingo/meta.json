@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "santo-domingo",
+  "name": "Templo y exconvento de Santo Domingo de Guzmán",
+  "city_id": "oaxaca",
+  "center": [
+    -96.7229537,
+    17.0660707
+  ],
+  "heading_deg": 8.57,
+  "height_m": 35.0,
+  "height_source": "https://www.oaxaca-mio.com/atrac_turisticos/santo_domingo.htm",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": 0.0,
+  "y_max": 35.0,
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "TEXCOORD_0",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "cantera",
+    "1": "cantera_lisa",
+    "2": "azulejo",
+    "3": "teja",
+    "4": "madera",
+    "5": "hueco",
+    "6": "ventana",
+    "7": "ventana_arco",
+    "8": "puerta",
+    "9": "arcada",
+    "10": "piso",
+    "11": "bifora",
+    "12": "relieve",
+    "13": "relieve_arco",
+    "14": "nicho",
+    "15": "campana",
+    "16": "cantera_campanario",
+    "17": "azotea",
+    "18": "campanario",
+    "19": "bronce"
+  },
+  "hide_ids": [
+    176895,
+    177051
+  ],
+  "osm_way_id": 121991411,
+  "osm_relation_id": 2084422,
+  "source": "OpenStreetMap contributors (ODbL 1.0), way 121991411 (templo, en pipeline/source/osm_lugares.json) y relation 2084422 (exconvento, https://www.openstreetmap.org/relation/2084422); Overture Maps Foundation (ODbL), edificios 176895 y 177051 en public/data/city.pmtiles; alturas publicadas de Oaxaca Mio (height_source) y alturas de nave, cupulas y capilla del Rosario medidas por el proyecto con INEGI Modelo Digital de Elevacion de superficie y terreno 1.5 m (edicion 2019-2021, imagenes 2017-2018)",
+  "notes": "center es el centroide de la union de las huellas del templo (way 121991411) y del exconvento (relation 2084422), por lo que queda fuera del way del templo por separado, y coincide con los dos hide_ids. Las torres (35 m) y la portada (26 m) son dato publicado (Oaxaca Mio); nave, cupulas y capilla del Rosario usan medidas propias con INEGI 1.5 m.",
+  "attribution": "(c) OpenStreetMap contributors (ODbL); Overture Maps Foundation (ODbL); INEGI (Modelo Digital de Elevacion 1.5 m)"
+}

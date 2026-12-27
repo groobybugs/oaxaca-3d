@@ -1,0 +1,130 @@
+{
+  "id": "oaxaca",
+  "nombre": "Oaxaca",
+  "nombreLargo": "Oaxaca de Juárez",
+  "estado": "Oaxaca",
+  "marcaSubtitulo": "de Juárez",
+  "bbox": [-96.780, 16.985, -96.675, 17.110],
+  "centroInicial": [-96.7275, 17.0475],
+  "origenes": {
+    "plaza": [-96.725343, 17.060595],
+    "region": [-96.7275, 17.0475],
+    "trafico": [-96.7253, 17.0606],
+    "vuelos": [-96.726024, 16.998667],
+    "aeropuerto": [-96.726024, 16.998667],
+    "holguras": [-96.7275, 17.0475]
+  },
+  "hitoCentral": {
+    "lugarId": "catedral",
+    "edificioId": 173079,
+    "centro": [-96.725026, 17.061542],
+    "osmWayId": 121991412,
+    "nombre": "Catedral de Oaxaca",
+    "nombreCorto": "Catedral",
+    "descripcion": "Templo de Nuestra Señora de la Asunción que sirve como sede de la Arquidiócesis de Antequera en Oaxaca de Juárez. Las obras empezaron en 1535 y la consagración se celebró el 12 de julio de 1733.",
+    "fuente": "https://es.wikipedia.org/wiki/Catedral_metropolitana_de_Oaxaca",
+    "wikiTitulo": "Catedral metropolitana de Oaxaca",
+    "alturaM": null
+  },
+  "transporte": {
+    "nombre": "BinniBus",
+    "patrones": []
+  },
+  "latitudes": {
+    "calles": 17.05,
+    "canchas": 17.05
+  },
+  "estadio": {
+    "modeloId": "estadio-tecnologico",
+    "wayId": 122061860,
+    "holguraM": 0.4
+  },
+  "modelos": {
+    "santo-domingo": {
+      "edificiosTapados": [176895, 177051]
+    },
+    "monte-alban": {
+      "edificiosTapados": [95744, 95745, 95746, 95747, 95748, 95749, 95750, 95751, 95752, 95753, 95754, 95755, 95756, 95757, 95758, 95759, 95760, 95764, 95765, 95766, 95769, 95770, 95771, 95772, 95773, 95774, 95775, 95776, 95777, 95778, 95779, 95780, 95781, 95782, 95783, 95784, 95785, 95786, 95787, 95788, 95789, 95790, 95791, 95792, 95793, 95794, 95795, 95796, 95797, 95798, 95799, 95800, 95801, 95802, 95803, 95804, 95805, 95806, 95807, 95808]
+    },
+    "teatro-macedonio-alcala": {
+      "edificiosTapados": [
+        179700
+      ],
+      "semianchoM": 3,
+      "inclinacionGrados": 50
+    },
+    "catedral": {
+      "edificiosTapados": [173079]
+    },
+    "soledad": {
+      "edificiosTapados": [174106],
+      "semianchoM": 3,
+      "inclinacionGrados": 35
+    },
+    "quiosco": {
+      "edificiosTapados": [173075],
+      "inclinacionGrados": 50
+    },
+    "auditorio-guelaguetza": {
+      "edificiosTapados": [174857],
+      "semianchoM": 44
+    }
+  },
+  "plaza": {
+    "nombreLugar": "Zócalo",
+    "anilloHito": [],
+    "holguraAnilloM": 1.6,
+    "osmWayId": 30049804,
+    "alamedaOsmWayId": 30049809,
+    "fuentesOsmWayIds": [907563216, 907563218, 907563220, 907563221, 907563222, 1423690985],
+    "andadorOsmWayId": 467214667,
+    "andadorNombre": "Calle de Macedonio Alcalá",
+    "quiosco": {
+      "modeloId": "quiosco",
+      "edificioTapadoId": 173075,
+      "center": [-96.7253456, 17.0605974],
+      "heightM": 9.44,
+      "fuente": "INEGI 1.5 m superficie menos terreno, hoja E14D47F3"
+    }
+  },
+  "teselas": {
+    "protocoloDem": "atlas-dem"
+  },
+  "pipeline": {
+    "inegi": {
+      "utm": "EPSG:32614",
+      "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/imagen_cartografica/1_10_000/lidar/1_5m/{kind}/{upc}_t.zip",
+      "anio": "2019-2021",
+      "hojas": [
+        {"clave": "E14D47E2", "superficie": "889463843696", "terreno": "889463847076"},
+        {"clave": "E14D47E4", "superficie": "889463843719", "terreno": "889463847090"},
+        {"clave": "E14D47F1", "superficie": "889463843726", "terreno": "889463847106"},
+        {"clave": "E14D47F2", "superficie": "889463843733", "terreno": "889463847113"},
+        {"clave": "E14D47F3", "superficie": "889463843740", "terreno": "889463847120"},
+        {"clave": "E14D47F4", "superficie": "889463843757", "terreno": "889463847137"},
+        {"clave": "E14D57C1", "superficie": "889463858669", "terreno": "794551092156"},
+        {"clave": "E14D57C2", "superficie": "889463858676", "terreno": "794551092163"}
+      ]
+    },
+    "google": {
+      "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/",
+      "anio": 2023,
+      "archivos": [
+        "85c74_2023_06_30/tile_IdxRqmmTZwY.tif",
+        "85c74_2023_06_30/tile_xdKV9A1GFmc.tif",
+        "85c74_2023_06_30/tile_gwZPkE5M1f4.tif",
+        "85c74_2023_06_30/tile_SBZKEuX9rME.tif"
+      ]
+    },
+    "relieve": {
+      "fuentePrincipal": "INEGI MDE terreno 1.5 m",
+      "relleno": "Copernicus GLO-30 corregido por diferencia mediana local",
+      "transicionRellenoM": 300.0,
+      "teselas": ["Copernicus_DSM_COG_10_N16_00_W097_00_DEM.tif", "Copernicus_DSM_COG_10_N17_00_W097_00_DEM.tif"],
+      "cotaRellenoM": 1550.0
+    },
+    "centro": {
+      "esquema": "oaxaca-centro-report-v1"
+    }
+  }
+}

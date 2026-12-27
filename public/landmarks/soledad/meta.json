@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "soledad",
+  "name": "Basílica de Nuestra Señora de la Soledad",
+  "city_id": "oaxaca",
+  "center": [
+    -96.7301915,
+    17.0635006
+  ],
+  "heading_deg": 9.5549,
+  "height_m": null,
+  "height_source": null,
+  "height_note": "Sin altura publicada; 24.6 m como punto más alto y nave de 15 a 17 m, medidos por este proyecto con el modelo de superficie de INEGI 2019-2021; el GLB mide de y=0 a y=24.6 m.",
+  "author": "Oaxaca 3D (proyecto local)",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "y_min": 0.0,
+  "y_max": 24.6,
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "TEXCOORD_0",
+    "_PANEL"
+  ],
+  "panels": {
+    "0": "cantera_verde",
+    "1": "cantera_crema",
+    "2": "madera",
+    "3": "ventana",
+    "4": "azulejo",
+    "5": "boveda",
+    "6": "metal",
+    "7": "ladrillo",
+    "8": "encalado",
+    "9": "azulejo_torre",
+    "10": "campanario",
+    "11": "nicho_fondo"
+  },
+  "hide_ids": [
+    174106
+  ],
+  "osm_way_id": 155296070,
+  "source": "OpenStreetMap contributors (ODbL 1.0), way 155296070; Overture Maps Foundation building 174106 in public/data/city.pmtiles (ODbL); INEGI Modelos Digitales de Elevación 1.5 m (2019-2021); texturas procedurales propias.",
+  "attribution": "(c) OpenStreetMap contributors (ODbL 1.0); Overture Maps Foundation (ODbL); INEGI (modelos de elevación); Oaxaca 3D CC-BY-4.0 en geometría y texturas."
+}

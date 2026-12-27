@@ -1,0 +1,222 @@
+[
+  {
+    "id": "ciudad-z14",
+    "title": "Ciudad a z14",
+    "description": "Vista general de Oaxaca sobre centroInicial de ciudad.json a z14, por debajo del umbral de zoom 16 de las capas 3D de distrito y de bloques.",
+    "center": [-96.7275, 17.0475],
+    "zoom": 14,
+    "pitch": 0,
+    "bearing": 0,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "ciudad-z15-5",
+    "title": "Ciudad a z15.5",
+    "description": "Vista urbana de Oaxaca sobre centroInicial de ciudad.json a z15.5, todavía por debajo del umbral de zoom 16 de las fachadas por bloques.",
+    "center": [-96.7275, 17.0475],
+    "zoom": 15.5,
+    "pitch": 45,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "zocalo-z17-8",
+    "title": "Zócalo a z17.8",
+    "description": "Zócalo de Oaxaca sobre origenes.plaza de ciudad.json a z17.8, con cámara mirando al noreste (bearing 45).",
+    "center": [-96.725343, 17.060595],
+    "zoom": 17.8,
+    "pitch": 55,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "catedral-general",
+    "title": "Catedral de Oaxaca, vista general",
+    "description": "Vista general de la Catedral sobre el centro de Catedral de los hitos, a z17.8 con cámara mirando al noreste (bearing 45).",
+    "center": [-96.725055, 17.061508],
+    "zoom": 17.8,
+    "pitch": 50,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "catedral-poniente",
+    "title": "Catedral de Oaxaca, fachada de poniente",
+    "description": "Fachada y torres de la Catedral con cámara mirando al oriente (bearing 90) hacia la fachada de poniente revisada.",
+    "center": [-96.725055, 17.061508],
+    "zoom": 18.3,
+    "pitch": 40,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "santo-domingo-general",
+    "title": "Santo Domingo de Guzmán, conjunto",
+    "description": "Templo de Santo Domingo sobre su centro de los hitos, a z17.6 con cámara mirando al norte (bearing 0).",
+    "center": [-96.723001, 17.065641],
+    "zoom": 17.6,
+    "pitch": 50,
+    "bearing": 0,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "santo-domingo-poniente",
+    "title": "Santo Domingo, portada y torres de poniente",
+    "description": "Portada y torres de Santo Domingo con cámara mirando al oriente (bearing 90) hacia su fachada de poniente.",
+    "center": [-96.723001, 17.065641],
+    "zoom": 18.4,
+    "pitch": 38,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "teatro-alcala-general",
+    "title": "Teatro Macedonio Alcalá, vista general",
+    "description": "Teatro Macedonio Alcalá sobre el centro de su way OSM de los hitos, a z18.2 con cámara mirando al noreste (bearing 45).",
+    "center": [-96.723408, 17.061433],
+    "zoom": 18.2,
+    "pitch": 50,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "teatro-alcala-esquina",
+    "title": "Teatro Macedonio Alcalá, esquina de entrada",
+    "description": "Cámara mirando al sureste (bearing 135) hacia la entrada en la esquina noroeste y la cúpula del Teatro Macedonio Alcalá.",
+    "center": [-96.723408, 17.061433],
+    "zoom": 18.8,
+    "pitch": 38,
+    "bearing": 135,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "soledad-general",
+    "title": "Basílica de la Soledad, vista general",
+    "description": "Basílica de Nuestra Señora de la Soledad sobre el centro de su way OSM de los hitos, a z17.8 mirando al noreste (bearing 45).",
+    "center": [-96.730162, 17.063501],
+    "zoom": 17.8,
+    "pitch": 50,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "soledad-cupula",
+    "title": "Soledad, nave y cúpula al poniente",
+    "description": "Nave y cúpula hacia el poniente de la Soledad vistas con cámara mirando al oriente (bearing 90) desde su centro de los hitos.",
+    "center": [-96.730162, 17.063501],
+    "zoom": 18.2,
+    "pitch": 42,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "guelaguetza-general",
+    "title": "Auditorio Guelaguetza, vista general",
+    "description": "Auditorio Guelaguetza en el Cerro del Fortín sobre su centro de los hitos, a z17.2 con cámara mirando al oriente (bearing 90).",
+    "center": [-96.730974, 17.068785],
+    "zoom": 17.2,
+    "pitch": 50,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "guelaguetza-arcos",
+    "title": "Auditorio Guelaguetza, velaria y arcos",
+    "description": "Segunda vista del Auditorio Guelaguetza a z17.8 con cámara mirando al suroeste (bearing 225) hacia la velaria.",
+    "center": [-96.730974, 17.068785],
+    "zoom": 17.8,
+    "pitch": 45,
+    "bearing": 225,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "monte-alban-plaza",
+    "title": "Monte Albán, eje norte-sur",
+    "description": "Monte Albán centrado en la Plaza a [-96.768, 17.044] a z16.2, con cámara mirando al norte a lo largo del eje aproximado de la plaza (bearing 0).",
+    "center": [-96.768, 17.044],
+    "zoom": 16.2,
+    "pitch": 45,
+    "bearing": 0,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "monte-alban-oriente",
+    "title": "Monte Albán, vista hacia el oriente",
+    "description": "Segunda vista de Monte Albán con el mismo centro [-96.768, 17.044], a z17 con cámara mirando al oriente (bearing 90).",
+    "center": [-96.768, 17.044],
+    "zoom": 17,
+    "pitch": 55,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "aeropuerto",
+    "title": "Aeropuerto, pista y plataforma",
+    "description": "Aeropuerto de Oaxaca sobre origenes.aeropuerto de ciudad.json, a z16.4 con cámara mirando al noreste (bearing 45).",
+    "center": [-96.726024, 16.998667],
+    "zoom": 16.4,
+    "pitch": 55,
+    "bearing": 45,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "orilla-oeste",
+    "title": "Orilla oeste del cuadro",
+    "description": "Centro a 0.001 grados de longitud dentro del borde oeste (-96.780) del bbox de ciudad.json, en la latitud media 17.0475 y mirando al poniente (bearing 270).",
+    "center": [-96.779, 17.0475],
+    "zoom": 14,
+    "pitch": 30,
+    "bearing": 270,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "orilla-sur",
+    "title": "Orilla sur del cuadro",
+    "description": "Centro a 0.001 grados de latitud dentro del borde sur (16.985) del bbox de ciudad.json, en la longitud media -96.7275 y mirando al sur (bearing 180).",
+    "center": [-96.7275, 16.986],
+    "zoom": 14,
+    "pitch": 30,
+    "bearing": 180,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "orilla-este",
+    "title": "Orilla este del cuadro",
+    "description": "Centro a 0.001 grados de longitud dentro del borde este (-96.675) del bbox de ciudad.json, en la latitud media 17.0475 y mirando al oriente (bearing 90).",
+    "center": [-96.676, 17.0475],
+    "zoom": 14,
+    "pitch": 30,
+    "bearing": 90,
+    "projection": "3d",
+    "mode": "fachadas"
+  },
+  {
+    "id": "orilla-norte",
+    "title": "Orilla norte del cuadro",
+    "description": "Centro a 0.001 grados de latitud dentro del borde norte (17.110) del bbox de ciudad.json, en la longitud media -96.7275 y mirando al norte (bearing 0).",
+    "center": [-96.7275, 17.109],
+    "zoom": 14,
+    "pitch": 30,
+    "bearing": 0,
+    "projection": "3d",
+    "mode": "fachadas"
+  }
+]

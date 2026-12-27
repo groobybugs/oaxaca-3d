@@ -1,0 +1,1019 @@
+import type {
+  CustomLayerInterface,
+  CustomRenderMethodInput,
+  Map as MaplibreMap,
+  MercatorCoordinate,
+} from 'maplibre-gl';
+import type {
+  BufferAttribute,
+  BufferGeometry,
+  Group,
+  Material,
+  Mesh,
+  Scene,
+} from 'three';
+import { resolveLocalUrl, sharedJson } from './data';
+import { loadUses, SharedFacadeRuntime, type FinishesBundle } from './district';
+import {
+  lngLatToLocalMeters,
+  pointInFootprint,
+  type DistrictBuildingMeta,
+  type FinishDescriptor,
+  type GeometryData,
+} from './districtGeometry';
+import {
+  CITY_CHUNK_ZOOM,
+  CITY_MAX_CHUNKS,
+  CITY_NEAR_RADIUS_M,
+  CHUNK_CLOCK_ID,
+  DEFAULT_CHUNK_ORIGIN,
+  ChunkStreamPlanner,
+  chunkLayerActive,
+  selectCameraTiles,
+  type ChunkLod,
+  type ChunkWorkerBuildMessage,
+  type ChunkWorkerInboundMessage,
+  type ChunkWorkerOutboundMessage,
+} from './chunkMath';
+
+export const CITY_CHUNKS_LAYER_ID = 'city-chunks-3d';
+export const CITY_CHUNKS_PMTILES_REL = 'data/city.pmtiles';
+// En movimiento se asienta la pasada inicial de bloques nuevos; la pasada de refinado de visibles espera a la pausa.
+const ELEV_BATCH_MOVING = { queries: 128, ms: 2.2 };
+const ELEV_BATCH_STILL = { queries: 1200, ms: 10 };
+// Ritmo en movimiento: replan ~5 Hz, una subida cada ~300 ms y un lote de visibilidad cada ~320 ms (nunca detenido).
+const REPLAN_MOVING_MS = 200;
+const UPLOAD_MOVING_MS = 300;
+const VIS_BATCH_MOVING_MS = 320;
+/** Bloques que salen por cuadro al alejarse más allá del rango de fachadas. */
+const VIS_EXIT_MOVING = 2;
+
+type ThreeNS = typeof import('three');
+
+export interface CityChunksLayerCallbacks {
+  /** Cambió qué edificios planos de buildings-3d quedan cubiertos por una malla. */
+  onHiddenIdsChange?: () => void;
+}
+
+export interface CityChunksLayerOptions {
+  pmtilesUrl?: string;
+  origin?: [number, number];
+  excludedIds?: Iterable<number>;
+  targetCount?: number;
+  nearRadiusM?: number;
+  maxTriangles?: number;
+  /** Inyección opcional para pruebas sin Web Worker real. */
+  workerFactory?: () => Worker;
+}
+
+interface ChunkBundle {
+  key: string;
+  requestId: number;
+  lod: ChunkLod;
+  meshes: Mesh[];
+  geometries: BufferGeometry[];
+  attrByKey: Map<string, BufferAttribute>;
+  buildings: DistrictBuildingMeta[];
+  coveredIds: number[];
+  triangleCount: number;
+  bounds: { minEast: number; maxEast: number; minNorth: number; maxNorth: number };
+  groupAdded: boolean;
+  renderedOnce: boolean;
+  elevOffsets: Float64Array;
+  elevKnown: Float64Array;
+  elevCheckedGen: Int32Array;
+  /** Última generación de relieve con todas sus cotas revisadas. */
+  settledGen: number;
+  initialCursor: number;
+  refineCursor: number;
+  inRefineQueue: boolean;
+  upgradeRequestId: number | null;
+}
+
+interface ReadyItem {
+  key: string;
+  payload: ChunkWorkerOutboundMessage & { type: 'chunk' };
+}
+
+export function extractBuildingIds(raw: unknown): number[] {
+  if (!raw || typeof raw !== 'object') return [];
+  const list = (raw as { buildings?: unknown }).buildings;
+  if (!Array.isArray(list)) return [];
+  const set = new Set<number>();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const id = (item as { id?: unknown }).id;
+    if (typeof id === 'number' && Number.isInteger(id)) set.add(id);
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+let cachedExcludedPromise: Promise<number[]> | null = null;
+function loadCentroExcludedIds(): Promise<number[]> {
+  if (!cachedExcludedPromise) {
+    cachedExcludedPromise = sharedJson('data/centro.json')
+      .then((raw) => extractBuildingIds(raw))
+      .catch((err) => {
+        cachedExcludedPromise = null;
+        throw err;
+      });
+  }
+  return cachedExcludedPromise;
+}
+
+function spanKey(kind: string, bucket: number): string {
+  if (kind === 'wall') return `wall:${bucket}`;
+  if (kind === 'roof') return `roof:${bucket}`;
+  return kind;
+}
+
+/**
+ * Capa de streaming de fachadas texturizadas para toda la ciudad (z16, zoom>=16, 3D).
+ * Comparte materiales createFinishes y WebGLRenderer con District3DLayer.
+ */
+export class CityChunksLayer implements CustomLayerInterface {
+  readonly id = CITY_CHUNKS_LAYER_ID;
+  readonly type = 'custom' as const;
+  readonly renderingMode = '3d' as const;
+
+  private map: MaplibreMap;
+  private mcClass: typeof MercatorCoordinate;
+  private cb: CityChunksLayerCallbacks;
+  private opts: CityChunksLayerOptions;
+  private origin: [number, number];
+  private planner: ChunkStreamPlanner;
+  private readonly neverHideSet: Set<number>;
+
+  private three: ThreeNS | null = null;
+  private shared: SharedFacadeRuntime | null = null;
+  private sharedReleased = false;
+  private finishes: FinishesBundle | null = null;
+  private scene: Scene | null = null;
+  private group: Group | null = null;
+  private glContext: WebGLRenderingContext | null = null;
+
+  private worker: Worker | null = null;
+  private nextRequestId = 1;
+  private pendingLoads = new Map<number, { key: string }>();
+  private upgradeLoads = new Map<number, { key: string }>();
+  private retryAfter = new Map<string, number>();
+  private readyQueue: ReadyItem[] = [];
+  private upgradeQueue: ReadyItem[] = [];
+
+  private bundles = new Map<string, ChunkBundle>();
+  private disposeQueue: BufferGeometry[] = [];
+  private refineQueue: string[] = [];
+
+  private detailEnabled = true;
+  private mode3d = true;
+  private activeZoom = false;
+  private lastPlanAt = -Infinity;
+  private lastUploadAt = -Infinity;
+  private lastVisBatchAt = -Infinity;
+  private ready = false;
+  private disposed = false;
+  private listenersAttached = false;
+  private terrainGen = 1;
+  private cachedHiddenRef: number[] = [];
+
+  constructor(
+    map: MaplibreMap,
+    mercatorCoordinate: typeof MercatorCoordinate,
+    cb: CityChunksLayerCallbacks = {},
+    opts: CityChunksLayerOptions = {},
+  ) {
+    this.map = map;
+    this.mcClass = mercatorCoordinate;
+    this.cb = cb;
+    this.opts = opts;
+    this.origin = opts.origin ? [...opts.origin] as [number, number] : [...DEFAULT_CHUNK_ORIGIN] as [number, number];
+    const never = new Set<number>([CHUNK_CLOCK_ID, ...(opts.excludedIds ?? [])]);
+    this.neverHideSet = never;
+    this.planner = new ChunkStreamPlanner({
+      targetCount: opts.targetCount,
+      nearRadiusM: opts.nearRadiusM,
+      maxTriangles: opts.maxTriangles,
+      neverHideIds: never,
+    });
+  }
+
+  onAdd(_map: MaplibreMap, gl: WebGLRenderingContext): void {
+    this.glContext = gl;
+    this.attachListeners();
+    void this.ensureReady();
+  }
+
+  onRemove(): void {
+    this.dispose();
+  }
+
+  private attachListeners(): void {
+    if (this.listenersAttached) return;
+    this.map.on('move', this.handleMoveEvent);
+    this.map.on('moveend', this.handleMoveEvent);
+    this.map.on('idle', this.handleIdleEvent);
+    this.map.on('terrain', this.handleTerrainEvent);
+    this.listenersAttached = true;
+  }
+
+  private detachListeners(): void {
+    if (!this.listenersAttached) return;
+    this.map.off('move', this.handleMoveEvent);
+    this.map.off('moveend', this.handleMoveEvent);
+    this.map.off('idle', this.handleIdleEvent);
+    this.map.off('terrain', this.handleTerrainEvent);
+    this.listenersAttached = false;
+  }
+
+  private handleMoveEvent = (): void => {
+    this.handleCameraChange();
+  };
+
+  private handleIdleEvent = (): void => {
+    this.handleIdle();
+  };
+
+  private handleTerrainEvent = (): void => {
+    this.handleTerrainChange();
+  };
+
+  setDetailEnabled(enabled: boolean): void {
+    if (this.detailEnabled === Boolean(enabled)) return;
+    this.detailEnabled = Boolean(enabled);
+    this.refreshCameraPlan();
+  }
+
+  setMode3D(is3d: boolean): void {
+    if (this.mode3d === Boolean(is3d)) return;
+    this.mode3d = Boolean(is3d);
+    this.refreshCameraPlan();
+  }
+
+  handleCameraChange(): void {
+    this.refreshCameraPlan();
+  }
+
+  retryIfFailed(): void {
+    if (this.disposed) return;
+    this.retryAfter.clear();
+    this.refreshCameraPlan();
+    this.map.triggerRepaint();
+  }
+
+  isActive(): boolean {
+    this.activeZoom = chunkLayerActive(this.map.getZoom(), this.activeZoom, this.detailEnabled, this.mode3d);
+    return this.activeZoom;
+  }
+
+  /** Arreglo estable (cache por versión): solo IDs de chunks dibujados y visibles. */
+  getHiddenIds(): readonly number[] {
+    const next = this.planner.getHiddenIds();
+    if (next === this.cachedHiddenRef) return this.cachedHiddenRef;
+    this.cachedHiddenRef = next;
+    return next;
+  }
+
+  /** Cambios netos de IDs ocultos desde la ultima llamada; no recorre los bloques sin cambios. */
+  takeHiddenDelta(): { added: number[]; removed: number[] } | null {
+    return this.planner.takeHiddenDelta();
+  }
+
+  getRenderState(): { ready: boolean; active: boolean; uploadedChunks: number; hiddenCount: number; triangles: number } {
+    return {
+      ready: this.ready,
+      active: this.isActive(),
+      uploadedChunks: this.planner.gpuChunkCount,
+      hiddenCount: this.getHiddenIds().length,
+      triangles: this.planner.totalTriangles,
+    };
+  }
+
+  /** Punto-en-polígono para conservar popups en edificios cuya extrusión plana se ocultó. */
+  hitTest(lngLat: [number, number]): { id: number; h: number; source: string } | null {
+    if (this.bundles.size === 0) return null;
+    const [east, north] = lngLatToLocalMeters(lngLat[0], lngLat[1], this.origin);
+    for (const bundle of this.bundles.values()) {
+      if (!bundle.groupAdded) continue;
+      const bd = bundle.bounds;
+      if (east < bd.minEast - 1 || east > bd.maxEast + 1 || north < bd.minNorth - 1 || north > bd.maxNorth + 1) continue;
+      for (const b of bundle.buildings) {
+        if (east < b.minEast - 0.4 || east > b.maxEast + 0.4 || north < b.minNorth - 0.4 || north > b.maxNorth + 0.4) continue;
+        const polys = b.polygons && b.polygons.length > 0 ? b.polygons : [b.rings];
+        for (const poly of polys) {
+          if (pointInFootprint(east, north, poly)) return { id: b.id, h: b.h, source: b.source };
+        }
+      }
+    }
+    return null;
+  }
+
+  private async ensureReady(): Promise<void> {
+    try {
+      const finishesDescModule = import('./finishes');
+      const [threeMod, finishesMod, rawIds, uses] = await Promise.all([
+        import('three'),
+        finishesDescModule,
+        loadCentroExcludedIds().catch(() => [] as number[]),
+        loadUses(),
+      ]);
+      if (this.disposed) return;
+
+      const shared = SharedFacadeRuntime.acquire(this.map, threeMod, finishesMod.createFinishes);
+      const finishes = await shared.getFinishes();
+      if (this.disposed) {
+        shared.release();
+        return;
+      }
+      this.shared = shared;
+      this.sharedReleased = false;
+      this.three = threeMod;
+      this.finishes = finishes;
+
+      const excluded = new Set<number>(this.opts.excludedIds ?? []);
+      for (const id of rawIds) excluded.add(id);
+      excluded.add(CHUNK_CLOCK_ID);
+      for (const id of excluded) this.neverHideSet.add(id);
+
+      const scene = new threeMod.Scene();
+      const group = new threeMod.Group();
+      group.matrixAutoUpdate = false;
+      scene.add(group);
+      const hemi = new threeMod.HemisphereLight(0xfdf5e8, 0xb8ab94, 1.55);
+      const sun = new threeMod.DirectionalLight(0xffe7c7, 1.75);
+      sun.position.set(-70, 95, 38);
+      sun.castShadow = false;
+      const fill = new threeMod.DirectionalLight(0xf6f1e8, 1.0);
+      fill.position.set(60, 42, -55);
+      fill.castShadow = false;
+      scene.add(hemi, sun, fill);
+      this.scene = scene;
+      this.group = group;
+
+      const descOf = (m: { name?: string; userData?: Record<string, unknown> }): FinishDescriptor => ({
+        name: m.name || undefined,
+        finish: typeof m.userData?.finish === 'string' ? m.userData.finish : undefined,
+      });
+      const worker = this.opts.workerFactory
+        ? this.opts.workerFactory()
+        : new Worker(new URL('./chunkWorker.ts', import.meta.url), { type: 'module' });
+      this.worker = worker;
+      worker.onmessage = (ev: MessageEvent<ChunkWorkerOutboundMessage>) => this.onWorkerMessage(ev.data);
+      const initMsg: ChunkWorkerInboundMessage = {
+        type: 'init',
+        pmtilesUrl: this.opts.pmtilesUrl ?? resolveLocalUrl(CITY_CHUNKS_PMTILES_REL),
+        origin: [...this.origin] as [number, number],
+        excludedIds: [...excluded].sort((a, b) => a - b),
+        wallCount: finishes.walls.length,
+        roofCount: finishes.roofs.length,
+        wallFinishes: finishes.walls.map(descOf),
+        roofFinishes: finishes.roofs.map(descOf),
+        usos: uses,
+      };
+      worker.postMessage(initMsg);
+
+      this.ready = true;
+      this.refreshCameraPlan();
+      this.map.triggerRepaint();
+    } catch (err) {
+      console.warn('[atlas] CityChunks no disponible; se conservan extrusiones planas:', err instanceof Error ? err.message : err);
+    }
+  }
+
+  private startLoad(key: string, x: number, y: number, lod: ChunkLod, distM: number, now: number): void {
+    const worker = this.worker;
+    if (!worker || this.disposed) return;
+    if (this.planner.getRecord(key)) return;
+    if (this.planner.aliveCount >= CITY_MAX_CHUNKS) return;
+    const requestId = this.nextRequestId++;
+    if (!this.planner.noteLoadStarted(key, x, y, requestId, lod, distM, now)) return;
+    this.pendingLoads.set(requestId, { key });
+    const msg: ChunkWorkerBuildMessage = { type: 'build', requestId, z: CITY_CHUNK_ZOOM, x, y, lod };
+    worker.postMessage(msg);
+  }
+
+  private cancelLoadByRequestId(requestId: number): void {
+    const pending = this.pendingLoads.get(requestId);
+    if (!pending) return;
+    this.pendingLoads.delete(requestId);
+    this.worker?.postMessage({ type: 'cancel', requestId } satisfies ChunkWorkerInboundMessage);
+  }
+
+  private cancelUpgradeByRequestId(requestId: number): void {
+    const info = this.upgradeLoads.get(requestId);
+    if (!info) return;
+    this.upgradeLoads.delete(requestId);
+    this.worker?.postMessage({ type: 'cancel', requestId } satisfies ChunkWorkerInboundMessage);
+  }
+
+  private refreshCameraPlan(): void {
+    if (this.disposed || !this.map) return;
+    const enabled = this.isActive();
+    const moving = this.map.isMoving();
+    const now = performance.now();
+    // En movimiento se replanifica a ~5 Hz, pero un cruce del rango de zoom se aplica en el momento.
+    if (moving && enabled === this.planner.isEnabled && now - this.lastPlanAt < REPLAN_MOVING_MS) return;
+    this.lastPlanAt = now;
+    const center = this.map.getCenter();
+    const zoom = this.map.getZoom();
+    const b = this.map.getBounds();
+    const bounds: [number, number, number, number] | null = b
+      ? [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
+      : null;
+    const candidates = enabled && Number.isFinite(zoom)
+      ? selectCameraTiles([center.lng, center.lat], bounds, CITY_MAX_CHUNKS, CITY_CHUNK_ZOOM)
+      : [];
+    let starts = this.planner.setViewport(candidates, enabled, now);
+
+    let needRepaint = false;
+    let freed = 0;
+
+    // Lo que salió de la vista: se cancela si aún carga y se guarda sin dibujar si ya está hecho.
+    for (const r of this.planner.listRecords()) {
+      if (this.planner.isDesired(r.key)) {
+        const bundle = this.bundles.get(r.key);
+        if (bundle?.groupAdded && bundle.settledGen !== this.terrainGen) this.enqueueRefine(r.key, bundle);
+      } else if (r.phase === 'loading' || r.phase === 'ready') {
+        this.dropChunk(r.key);
+        freed++;
+      }
+    }
+    // En movimiento no soltamos bloques visibles: un bloque visible sigue dibujado mientras el zoom este en rango.
+    for (const key of (moving ? [] : this.planner.parkedToDrop())) {
+      this.dropChunk(key);
+      freed++;
+    }
+    if (freed > 0) {
+      needRepaint = true;
+      starts = this.planner.setViewport(candidates, enabled, now);
+    }
+
+    // Cargas nuevas siguen en movimiento con ritmo acotado (1 inicio por replan ~5 Hz, tope de concurrencia del planner).
+    for (const s of (moving ? starts.slice(0, 1) : starts)) {
+      const until = this.retryAfter.get(s.key) ?? 0;
+      if (until > now) continue;
+      this.startLoad(s.key, s.x, s.y, s.lod, s.distM, now);
+      needRepaint = true;
+    }
+
+    // Upgrades far->near en reposo (con camara moviendose solo piden trabajo de worker para nada).
+    for (const r of (moving ? [] : this.planner.listRecords())) {
+      if (r.phase !== 'active' || r.lod !== 'far' || !this.planner.isDesired(r.key)) continue;
+      const bundle = this.bundles.get(r.key);
+      if (!bundle || bundle.upgradeRequestId !== null || !this.worker) continue;
+      if (r.distanceM > (this.opts.nearRadiusM ?? CITY_NEAR_RADIUS_M)) continue;
+      const requestId = this.nextRequestId++;
+      bundle.upgradeRequestId = requestId;
+      this.upgradeLoads.set(requestId, { key: r.key });
+      this.worker.postMessage({
+        type: 'build',
+        requestId,
+        z: CITY_CHUNK_ZOOM,
+        x: r.x,
+        y: r.y,
+        lod: 'near' as ChunkLod,
+      } satisfies ChunkWorkerBuildMessage);
+    }
+
+    this.cb.onHiddenIdsChange?.();
+    if (needRepaint || this.planner.nextToShow() || this.planner.nextToHide()) this.map.triggerRepaint();
+  }
+
+  /** Suelta un bloque. Si estaba a la vista, su edificio plano vuelve en el mismo cuadro. */
+  private dropChunk(key: string): void {
+    const bundle = this.bundles.get(key);
+    if (bundle && bundle.upgradeRequestId !== null) this.cancelUpgradeByRequestId(bundle.upgradeRequestId);
+    const requestId = this.planner.evict(key);
+    if (requestId !== null) this.cancelLoadByRequestId(requestId);
+    this.readyQueue = this.readyQueue.filter((it) => it.key !== key);
+    this.upgradeQueue = this.upgradeQueue.filter((it) => it.key !== key);
+    if (bundle) {
+      this.removeBundleFromScene(bundle);
+      this.bundles.delete(key);
+      for (const g of bundle.geometries) this.disposeQueue.push(g);
+    }
+  }
+
+  private handleIdle(): void {
+    if (this.disposed) return;
+    // Las cotas que falten se vuelven a leer con el evento 'terrain', que map.ts emite al llegar relieve.
+    // Reintentarlas aquí repintaba sin fin: los edificios fuera del relieve nunca tienen cota.
+    if (this.planner.isEnabled && this.map.getTerrain() && this.refineQueue.length > 0) this.map.triggerRepaint();
+  }
+
+  private handleTerrainChange(): void {
+    if (this.disposed) return;
+    this.terrainGen++;
+    this.refineQueue = [];
+    for (const [key, b] of this.bundles) {
+      b.inRefineQueue = false;
+      if (b.groupAdded) this.enqueueRefine(key, b);
+    }
+    this.map.triggerRepaint();
+  }
+
+  private enqueueRefine(key: string, b: ChunkBundle): void {
+    if (b.inRefineQueue || this.refineQueue.includes(key)) return;
+    b.inRefineQueue = true;
+    this.refineQueue.push(key);
+  }
+
+  private onWorkerMessage(msg: ChunkWorkerOutboundMessage): void {
+    if (this.disposed) return;
+    if (msg.type === 'chunk') {
+      this.pendingLoads.delete(msg.requestId);
+      const upKey = this.upgradeLoads.get(msg.requestId);
+      if (upKey) {
+        this.upgradeLoads.delete(msg.requestId);
+        const r = this.planner.getRecord(upKey.key);
+        const bundle = this.bundles.get(upKey.key);
+        if (bundle && bundle.upgradeRequestId === msg.requestId) bundle.upgradeRequestId = null;
+        if (r && r.phase === 'active' && r.lod === 'far' && this.planner.isDesired(r.key)) {
+          this.upgradeQueue.push({ key: upKey.key, payload: msg });
+          this.map.triggerRepaint();
+        }
+        return;
+      }
+
+      const r = this.planner.getRecord(msg.key);
+      const covered = msg.coveredIds.filter((id) => Number.isInteger(id) && id !== CHUNK_CLOCK_ID);
+      if (!r || !this.planner.isDesired(msg.key)) {
+        this.planner.noteLoadFailed(msg.key, msg.requestId);
+        return;
+      }
+      const ok = this.planner.noteLoadResult(msg.key, msg.requestId, msg.triangleCount, covered);
+      if (!ok) return;
+      this.readyQueue.push({ key: msg.key, payload: { ...msg, coveredIds: covered } });
+      this.refreshCameraPlan(); // Hay un cupo libre: pide el siguiente aunque la cámara no se mueva.
+      this.map.triggerRepaint();
+      return;
+    }
+
+    if (msg.type === 'cancelled') {
+      this.pendingLoads.delete(msg.requestId);
+      this.upgradeLoads.delete(msg.requestId);
+      this.planner.noteLoadFailed(msg.key, msg.requestId);
+      this.refreshCameraPlan();
+      return;
+    }
+
+    if (msg.type === 'error') {
+      this.pendingLoads.delete(msg.requestId);
+      const up = this.upgradeLoads.get(msg.requestId);
+      if (up) {
+        this.upgradeLoads.delete(msg.requestId);
+        const b = this.bundles.get(up.key);
+        if (b && b.upgradeRequestId === msg.requestId) b.upgradeRequestId = null;
+      }
+      const failed = this.planner.noteLoadFailed(msg.key, msg.requestId);
+      if (failed && !msg.cancelled) {
+        this.retryAfter.set(msg.key, performance.now() + 6000);
+      }
+      this.refreshCameraPlan();
+    }
+  }
+
+  private buildMeshesFromPayload(
+    payload: ReadyItem['payload'],
+  ): Pick<ChunkBundle, 'meshes' | 'geometries' | 'attrByKey'> {
+    const three = this.three!;
+    const finishes = this.finishes!;
+    const shared = this.shared!;
+    const meshes: Mesh[] = [];
+    const geometries: BufferGeometry[] = [];
+    const attrByKey = new Map<string, BufferAttribute>();
+
+    const makeGeom = (d: GeometryData, key: string): BufferGeometry => {
+      const g = new three.BufferGeometry();
+      g.setAttribute('position', new three.BufferAttribute(d.positions, 3));
+      g.setAttribute('normal', new three.BufferAttribute(d.normals, 3));
+      g.setAttribute('uv', new three.BufferAttribute(d.uvs, 2));
+      g.setAttribute('color', new three.BufferAttribute(d.colors, d.colorSize));
+      g.setIndex(new three.BufferAttribute(d.indices, 1));
+      attrByKey.set(key, g.getAttribute('position') as BufferAttribute);
+      geometries.push(g);
+      return g;
+    };
+
+    const addMesh = (g: BufferGeometry, mat: Material) => {
+      const m = new three.Mesh(g, mat);
+      m.matrixAutoUpdate = false;
+      m.updateMatrix();
+      meshes.push(m);
+    };
+
+    for (const w of payload.walls) {
+      const mat = finishes.walls[w.bucket];
+      if (mat) addMesh(makeGeom(w.data, `wall:${w.bucket}`), mat);
+    }
+    for (const r of payload.roofs) {
+      const mat = finishes.roofs[r.bucket];
+      if (mat) addMesh(makeGeom(r.data, `roof:${r.bucket}`), mat);
+    }
+    if (payload.props) {
+      addMesh(makeGeom(payload.props, 'props'), shared.getPropsMaterial());
+    }
+    return { meshes, geometries, attrByKey };
+  }
+
+  private removeBundleFromScene(bundle: ChunkBundle): void {
+    if (bundle.groupAdded && this.group) {
+      for (const m of bundle.meshes) this.group.remove(m);
+    }
+    bundle.groupAdded = false;
+  }
+
+  private addBundleToScene(bundle: ChunkBundle): void {
+    if (bundle.groupAdded || !this.group) return;
+    for (const m of bundle.meshes) this.group.add(m);
+    bundle.groupAdded = true;
+    this.planner.noteRevealed(bundle.key);
+  }
+
+  private applyBuildingOffsetDelta(
+    bundle: ChunkBundle,
+    index: number,
+    targetOff: number,
+    ranges?: Map<BufferAttribute, Array<[number, number]>>,
+  ): boolean {
+    const prevOff = bundle.elevOffsets[index];
+    if (Math.abs(targetOff - prevOff) <= 0.05) return false;
+    const delta = targetOff - prevOff;
+    const b = bundle.buildings[index];
+    for (const s of b.spans) {
+      const attr = bundle.attrByKey.get(spanKey(s.kind, s.bucket));
+      if (!attr) continue;
+      const arr = attr.array as Float32Array;
+      const start = s.start * 3;
+      const end = (s.start + s.count) * 3;
+      for (let k = start + 1; k < end; k += 3) arr[k] += delta;
+      if (ranges && bundle.renderedOnce) {
+        let list = ranges.get(attr);
+        if (!list) { list = []; ranges.set(attr, list); }
+        list.push([start, s.count * 3]);
+      }
+    }
+    bundle.elevOffsets[index] = targetOff;
+    return true;
+  }
+
+  /** Esfera que envuelve el bloque ya asentado: Three no dibuja los que quedan fuera de la cámara. */
+  private fitBounds(bundle: ChunkBundle): void {
+    const { minEast, maxEast, minNorth, maxNorth } = bundle.bounds;
+    let low = Infinity;
+    let high = -Infinity;
+    bundle.buildings.forEach((b, i) => {
+      low = Math.min(low, bundle.elevOffsets[i]);
+      high = Math.max(high, bundle.elevOffsets[i] + b.h);
+    });
+    const center = new this.three!.Vector3((minEast + maxEast) / 2, (low + high) / 2, -(minNorth + maxNorth) / 2);
+    const radius = Math.hypot(maxEast - minEast, maxNorth - minNorth, high - low) / 2 + 10; // Azoteas, tinacos y pretiles.
+    for (const g of bundle.geometries) g.boundingSphere = new this.three!.Sphere(center, radius);
+  }
+
+  private processElevationBatch(deadlineMs: number, maxQueries: number): boolean {
+    if (!this.map || this.bundles.size === 0) return false;
+    const terrainOn = Boolean(this.map.getTerrain());
+    const lat0Rad = (this.origin[1] * Math.PI) / 180;
+    let queries = 0;
+    let anyProgress = false;
+    let fallbackElev: number | null = null;
+
+    const processOne = (bundle: ChunkBundle, index: number, ranges: Map<BufferAttribute, Array<[number, number]>>): boolean => {
+      const b = bundle.buildings[index];
+      let targetElev = 0;
+      if (terrainOn) {
+        queries++;
+        const q = this.map.queryTerrainElevation(b.centroidLngLat);
+        // Sin ninguna tesela de relieve MapLibre responde 0: no es una cota real.
+        if (q !== null && q > 0) {
+          targetElev = q;
+          bundle.elevKnown[index] = q;
+        } else {
+          if (fallbackElev === null) {
+            const qo = this.map.queryTerrainElevation(this.origin);
+            const qm = this.map.getCenterElevation();
+            fallbackElev = qo !== null && Number.isFinite(qo) ? qo : (Number.isFinite(qm) ? qm : 0);
+          }
+          targetElev = Number.isFinite(bundle.elevKnown[index]) && !Number.isNaN(bundle.elevKnown[index])
+            ? bundle.elevKnown[index]
+            : fallbackElev;
+        }
+      }
+      bundle.elevCheckedGen[index] = this.terrainGen;
+      const cosRatio = Math.cos(lat0Rad) / Math.cos((b.centroidLngLat[1] * Math.PI) / 180);
+      const targetOff = terrainOn ? targetElev * cosRatio : 0;
+      const changed = this.applyBuildingOffsetDelta(bundle, index, targetOff, ranges);
+      return changed;
+    };
+
+    // 0) Si relieve se apagó durante preparación, no hacen falta queries: revelar ya.
+    if (!terrainOn) {
+      for (const bundle of this.bundles.values()) {
+        if (!bundle.groupAdded) {
+          bundle.initialCursor = bundle.buildings.length;
+          this.fitBounds(bundle);
+          this.addBundleToScene(bundle);
+          anyProgress = true;
+        }
+      }
+    }
+
+    // 1) Primero terminar pasada inicial de chunks aún ocultos bajo la extrusión plana.
+    for (const bundle of this.bundles.values()) {
+      if (bundle.groupAdded || bundle.initialCursor >= bundle.buildings.length || !this.planner.isDesired(bundle.key)) continue;
+      const ranges = new Map<BufferAttribute, Array<[number, number]>>();
+      while (
+        bundle.initialCursor < bundle.buildings.length &&
+        queries < maxQueries &&
+        (queries < 16 || performance.now() < deadlineMs)
+      ) {
+        const idx = bundle.initialCursor++;
+        processOne(bundle, idx, ranges);
+        anyProgress = true;
+      }
+      for (const [attr, list] of ranges) {
+        for (const [start, count] of list) attr.addUpdateRange(start, count);
+        attr.needsUpdate = true;
+      }
+      if (bundle.initialCursor >= bundle.buildings.length) {
+        this.fitBounds(bundle);
+        this.addBundleToScene(bundle);
+        anyProgress = true;
+      }
+      // Un solo chunk de preparación por frame para acotar tiempo de CPU principal.
+      break;
+    }
+
+    // 2) Refinamiento incremental de chunks ya visibles (en reposo: mueve vertices y re-sube buffers).
+    if (!this.map.isMoving() && (queries === 0 || (performance.now() < deadlineMs && queries < maxQueries))) {
+      while (this.refineQueue.length > 0) {
+        const key = this.refineQueue[0];
+        const bundle = this.bundles.get(key);
+        if (!bundle || !bundle.groupAdded || !this.planner.isDesired(key)) {
+          this.refineQueue.shift(); // Uno guardado se revisa al volver a la vista.
+          if (bundle) bundle.inRefineQueue = false;
+          continue;
+        }
+        const ranges = new Map<BufferAttribute, Array<[number, number]>>();
+        const n = bundle.buildings.length;
+        let visited = 0;
+        let touched = 0;
+        while (visited < n && touched < maxQueries && (touched < 12 || performance.now() < deadlineMs)) {
+          const idx = bundle.refineCursor % n;
+          bundle.refineCursor++;
+          visited++;
+          if (bundle.elevCheckedGen[idx] === this.terrainGen && (terrainOn || bundle.elevOffsets[idx] === 0)) continue;
+          processOne(bundle, idx, ranges);
+          touched++;
+        }
+        for (const [attr, list] of ranges) {
+          for (const [start, count] of list) attr.addUpdateRange(start, count);
+          attr.needsUpdate = true;
+        }
+        if (touched > 0) anyProgress = true;
+        if (ranges.size > 0) this.fitBounds(bundle);
+        // ¿Quedan pendientes en esta generación?
+        let remaining = false;
+        for (let i = 0; i < n; i++) {
+          if (bundle.elevCheckedGen[i] !== this.terrainGen || (!terrainOn && Math.abs(bundle.elevOffsets[i]) > 0.05)) {
+            remaining = true;
+            break;
+          }
+        }
+        if (!remaining) {
+          this.refineQueue.shift();
+          bundle.inRefineQueue = false;
+          bundle.settledGen = this.terrainGen;
+        }
+        break;
+      }
+    }
+
+    return anyProgress;
+  }
+
+  private tryUploadOne(now: number): boolean {
+    // Limpiar items ya no deseados / no 'ready'.
+    for (let i = this.readyQueue.length - 1; i >= 0; i--) {
+      const it = this.readyQueue[i];
+      const r = this.planner.getRecord(it.key);
+      if (!r || r.phase !== 'ready' || !this.planner.isDesired(it.key)) {
+        this.readyQueue.splice(i, 1);
+        if (r && r.phase === 'ready') this.planner.evict(it.key);
+      }
+    }
+    if (this.readyQueue.length === 0) return false;
+
+    this.readyQueue.sort((a, b) => {
+      const ra = this.planner.getRecord(a.key);
+      const rb = this.planner.getRecord(b.key);
+      return (ra?.distanceM ?? Infinity) - (rb?.distanceM ?? Infinity);
+    });
+
+    const protect = new Set<string>([...this.planner.visibleKeys(), this.readyQueue[0].key]);
+    for (let i = 0; i < this.readyQueue.length; i++) {
+      const it = this.readyQueue[i];
+      const adm = this.planner.tryAdmit(it.key, protect);
+      if (!adm.ok) {
+        for (const vk of adm.evictKeys) this.dropChunk(vk);
+        this.cb.onHiddenIdsChange?.();
+        if (!this.planner.tryAdmit(it.key, protect).ok) continue;
+      }
+      this.readyQueue.splice(i, 1);
+      const built = this.buildMeshesFromPayload(it.payload);
+      const n = it.payload.buildings.length;
+      const bundle: ChunkBundle = {
+        key: it.key,
+        requestId: it.payload.requestId,
+        lod: it.payload.lod,
+        meshes: built.meshes,
+        geometries: built.geometries,
+        attrByKey: built.attrByKey,
+        buildings: it.payload.buildings,
+        coveredIds: it.payload.coveredIds,
+        triangleCount: it.payload.triangleCount,
+        bounds: it.payload.bounds,
+        groupAdded: false,
+        renderedOnce: false,
+        elevOffsets: new Float64Array(n),
+        elevKnown: new Float64Array(n).fill(NaN),
+        elevCheckedGen: new Int32Array(n).fill(-1),
+        settledGen: -1,
+        initialCursor: 0,
+        refineCursor: 0,
+        inRefineQueue: false,
+        upgradeRequestId: null,
+      };
+      this.bundles.set(it.key, bundle);
+      this.planner.noteUploaded(it.key, bundle.triangleCount, now);
+      if (!this.map.getTerrain()) {
+        bundle.initialCursor = n;
+        this.fitBounds(bundle);
+        this.addBundleToScene(bundle);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private tryUpgradeOne(): boolean {
+    for (let i = this.upgradeQueue.length - 1; i >= 0; i--) {
+      const it = this.upgradeQueue[i];
+      const r = this.planner.getRecord(it.key);
+      const old = this.bundles.get(it.key);
+      if (!r || r.phase !== 'active' || !old || !this.planner.isDesired(it.key)) {
+        this.upgradeQueue.splice(i, 1);
+      }
+    }
+    if (this.upgradeQueue.length === 0 || !this.group) return false;
+    this.upgradeQueue.sort((a, b) => {
+      const ra = this.planner.getRecord(a.key)?.distanceM ?? Infinity;
+      const rb = this.planner.getRecord(b.key)?.distanceM ?? Infinity;
+      return ra - rb;
+    });
+    const it = this.upgradeQueue.shift()!;
+    const old = this.bundles.get(it.key)!;
+    if (old.lod === 'near') return false;
+
+    const built = this.buildMeshesFromPayload(it.payload);
+    const n = it.payload.buildings.length;
+    const offsets = new Float64Array(n);
+    const oldIndexById = new Map(old.buildings.map((b, i) => [b.id, i]));
+    for (let i = 0; i < n; i++) offsets[i] = old.elevOffsets[oldIndexById.get(it.payload.buildings[i].id) ?? -1] ?? 0;
+
+    const next: ChunkBundle = {
+      key: it.key,
+      requestId: it.payload.requestId,
+      lod: 'near',
+      meshes: built.meshes,
+      geometries: built.geometries,
+      attrByKey: built.attrByKey,
+      buildings: it.payload.buildings,
+      coveredIds: old.coveredIds,
+      triangleCount: it.payload.triangleCount,
+      bounds: it.payload.bounds,
+      groupAdded: old.groupAdded,
+      renderedOnce: false,
+      elevOffsets: new Float64Array(n),
+      elevKnown: Float64Array.from(it.payload.buildings, (b) => old.elevKnown[oldIndexById.get(b.id) ?? -1] ?? NaN),
+      elevCheckedGen: new Int32Array(n).fill(-1),
+      settledGen: -1,
+      initialCursor: n,
+      refineCursor: 0,
+      inRefineQueue: false,
+      upgradeRequestId: null,
+    };
+    // Aplicar offset absoluto sobre posiciones base (base parte de 0) antes de subir.
+    for (let i = 0; i < n; i++) this.applyBuildingOffsetDelta(next, i, offsets[i]);
+    this.fitBounds(next);
+
+    const wasAdded = old.groupAdded;
+    this.removeBundleFromScene(old);
+    if (wasAdded) for (const m of next.meshes) this.group.add(m);
+    this.bundles.set(it.key, next);
+    this.enqueueRefine(it.key, next);
+    this.planner.noteLodSwap(it.key, next.triangleCount, 'near');
+    for (const g of old.geometries) g.dispose();
+    return true;
+  }
+
+  render(gl: WebGLRenderingContext | WebGL2RenderingContext, options: CustomRenderMethodInput): void {
+    if (this.disposed || !this.ready || !this.shared || !this.scene || !this.group || !this.three) return;
+    const frameStart = performance.now();
+    let progress = false;
+
+    // Disponer a lo sumo un lote de geometrías de chunk por frame.
+    for (const g of this.disposeQueue.splice(0, 18)) g.dispose();
+
+    // Con zoom lejano, 2D o Alturas los bloques se quedan en memoria. Un bloque visible se dibuja siempre
+    // mientras el zoom este en rango (enabled), tambien en movimiento; entra con sus cotas ya asentadas.
+    const enabled = this.planner.isEnabled;
+    const moving = this.map.isMoving();
+    if (enabled || this.planner.visibleKeys().length > 0) {
+      // Subida de malla: 1 por cuadro en reposo, 1 cada ~300 ms en movimiento. Upgrades LOD al parar.
+      const now = performance.now();
+      if (!moving || now - this.lastUploadAt >= UPLOAD_MOVING_MS) {
+        if (this.readyQueue.length > 0) {
+          if (this.tryUploadOne(now)) progress = true;
+          if (moving) this.lastUploadAt = now;
+        } else if (!moving && this.upgradeQueue.length > 0) {
+          if (this.tryUpgradeOne()) progress = true;
+        }
+      }
+
+      const batch = moving ? ELEV_BATCH_MOVING : ELEV_BATCH_STILL;
+      if (this.bundles.size > 0 && now - frameStart < batch.ms + 1.2) {
+        if (this.processElevationBatch(Math.min(frameStart + batch.ms + 1.4, now + batch.ms), batch.queries)) progress = true;
+      }
+
+      // Intercambio atomico: los meshes dibujados son los r.visible (un visibles nunca se apaga en movimiento);
+      // los lotes de entrada se confirman con ritmo (~320 ms) para juntar marcas y volcados de buffers en una vez.
+      const batchDue = !moving || now - this.lastVisBatchAt >= VIS_BATCH_MOVING_MS;
+      const showing = enabled && batchDue ? this.planner.batchToShow(moving ? 3 : 4) : [];
+      // Al salir del rango por zoom salen de pocos en pocos: quitar miles de marcas en un cuadro lo traba en celular.
+      // Cada bloque deja de dibujarse en el mismo cuadro en que vuelven sus planos. En 2D y Alturas salen todos juntos.
+      const byZoom = moving && this.mode3d && this.detailEnabled;
+      const hiding = !enabled
+        ? this.planner.visibleKeys(byZoom ? VIS_EXIT_MOVING : undefined)
+        : (moving || !batchDue ? [] : this.planner.batchToHide());
+      for (const b of this.bundles.values()) {
+        const shown = Boolean(this.planner.getRecord(b.key)?.visible);
+        for (const m of b.meshes) {
+          m.visible = shown;
+          m.frustumCulled = b.renderedOnce; // El primer dibujo sube sus datos a la GPU aunque quede detrás de la cámara.
+        }
+        if (shown && b.groupAdded) b.renderedOnce = true;
+      }
+      if (this.bundles.size > 0 && this.shared.renderScene(this.scene, this.origin, 0, this.mcClass, this.glContext ?? gl, options)) {
+        for (const key of showing) this.planner.setVisible(key, true);
+        for (const key of hiding) this.planner.setVisible(key, false);
+        if (showing.length > 0 || hiding.length > 0) {
+          this.lastVisBatchAt = now;
+          progress = true;
+          this.cb.onHiddenIdsChange?.();
+        }
+      }
+      if (!moving && this.refineQueue.length > 0) progress = true;
+    }
+    // Sin bucle perpetuo: solo pedir otro frame si hubo progreso o queda trabajo acotable activo.
+    if (progress || this.disposeQueue.length > 0) this.map.triggerRepaint();
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.detachListeners();
+    if (this.worker) {
+      this.worker.onmessage = null;
+      try {
+        this.worker.postMessage({ type: 'dispose' } satisfies ChunkWorkerInboundMessage);
+      } catch {
+        // Worker ya cerrado.
+      }
+      this.worker.terminate();
+      this.worker = null;
+    }
+    for (const b of this.bundles.values()) {
+      this.removeBundleFromScene(b);
+      for (const g of b.geometries) g.dispose();
+    }
+    for (const g of this.disposeQueue) g.dispose();
+    this.disposeQueue = [];
+    this.bundles.clear();
+    this.readyQueue = [];
+    this.upgradeQueue = [];
+    this.pendingLoads.clear();
+    this.upgradeLoads.clear();
+    this.refineQueue = [];
+    this.scene?.clear();
+    this.scene = null;
+    this.group = null;
+    this.finishes = null;
+    if (this.shared && !this.sharedReleased) {
+      this.sharedReleased = true;
+      this.shared.release();
+    }
+    this.shared = null;
+    this.ready = false;
+  }
+}
