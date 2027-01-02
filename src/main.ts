@@ -12,6 +12,7 @@ import { loadDistrictParts } from './district';
 import { createAtlasDetailEvent, installPlazaEnvironment, setTreeSymbolsVisible } from './plaza';
 import { createAtlasLifeEvent, defaultLifeEnabled, installCrosswalks } from './streets';
 import { PLACE_CATEGORY_LABELS, type PlaceCategory } from './places';
+import { closeWithBack } from './visit';
 import type { AtlasStatus, Landmark } from './types';
 import { CIUDAD } from './ciudad';
 
@@ -90,7 +91,13 @@ function showToast(message: string): void {
   }, 3600);
 }
 
+const legendBack = closeWithBack(() => setLegendOpen(false));
+const placesBack = closeWithBack(() => setPlacesOpen(false));
+const sourcesBack = closeWithBack(() => setSourcesOpen(false));
+const detailBack = closeWithBack(() => void atlas?.selectLandmark(null, false));
+
 function setLegendOpen(open: boolean): void {
+  legendBack(open);
   legendToggle.setAttribute('aria-expanded', String(open));
   legendBody.hidden = !open;
   legendCard.classList.toggle('is-collapsed', !open);
@@ -109,6 +116,7 @@ legendToggle.addEventListener('click', () => {
 });
 
 function setPlacesOpen(open: boolean): void {
+  placesBack(open);
   placesToggle.setAttribute('aria-expanded', String(open));
   placesBody.hidden = !open;
   if (!open) return;
@@ -152,10 +160,14 @@ placesToggle.addEventListener('click', () => {
 
 placeSearch.addEventListener('input', () => renderPlaceList());
 
-sourcesToggle.addEventListener('click', () => {
-  const open = sourcesToggle.getAttribute('aria-expanded') !== 'true';
+function setSourcesOpen(open: boolean): void {
+  sourcesBack(open);
   sourcesToggle.setAttribute('aria-expanded', String(open));
   sourcesPop.hidden = !open;
+}
+
+sourcesToggle.addEventListener('click', () => {
+  setSourcesOpen(sourcesToggle.getAttribute('aria-expanded') !== 'true');
 });
 
 function fold(s: string): string {
@@ -255,6 +267,7 @@ function renderPlaceList(): void {
 }
 
 function renderDetail(landmark: Landmark | null): void {
+  detailBack(landmark !== null);
   if (!landmark) {
     detailCard.hidden = true;
     bottomDock.classList.remove('is-detail');
@@ -399,8 +412,7 @@ function syncCameraReadout(bearing: number, center: [number, number], zoom: numb
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!sourcesPop.hidden) {
-      sourcesPop.hidden = true;
-      sourcesToggle.setAttribute('aria-expanded', 'false');
+      setSourcesOpen(false);
       return;
     }
     if (!detailCard.hidden) {
@@ -414,10 +426,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (sourcesPop.hidden) return;
   const target = e.target as Node;
-  if (!sourcesPop.contains(target) && !sourcesToggle.contains(target)) {
-    sourcesPop.hidden = true;
-    sourcesToggle.setAttribute('aria-expanded', 'false');
-  }
+  if (!sourcesPop.contains(target) && !sourcesToggle.contains(target)) setSourcesOpen(false);
 });
 
 // Conmutador Fachadas / Alturas (por defecto Fachadas de día).
